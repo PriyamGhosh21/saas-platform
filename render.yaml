@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: saas-platform
+    env: docker
+    region: ohio # or your preferred region
+    plan: starter # starts with $7/month for web services
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: saas-db
+          property: connectionString
+      - key: NEXTAUTH_URL
+        value: "https://your-render-url.onrender.com" # Update this to your deployed URL
+      - key: NEXTAUTH_SECRET
+        generateValue: true
+      - key: STRIPE_SECRET_KEY
+        sync: false # Set manually in dashboard
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false # Set manually in dashboard
+
+databases:
+  - name: saas-db
+    databaseName: saasplatform
+    user: saasuser
+    region: ohio
+    plan: free # Free tier database! (Or starter)

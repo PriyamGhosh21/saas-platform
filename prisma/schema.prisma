@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String    @id @default(uuid())
+  name           String?
+  email          String    @unique
+  password_hash  String?
+  email_verified DateTime?
+  role           String    @default("USER")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  subscriptions  Subscription[]
+  payments       Payment[]
+}
+
+model Subscription {
+  id                     String    @id @default(uuid())
+  userId                 String    @unique
+  stripeCustomerId       String?   @unique
+  stripeSubscriptionId   String?   @unique
+  planType               String    // "MONTHLY" or "YEARLY"
+  status                 String    // "active", "canceled", "past_due", etc.
+  renewalDate            DateTime?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  user                   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id                   String    @id @default(uuid())
+  userId               String
+  amount               Float
+  currency             String    @default("usd")
+  paymentStatus        String    // "succeeded", "failed", "pending"
+  stripePaymentId      String?   @unique
+  createdAt            DateTime  @default(now())
+
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
