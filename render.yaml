@@ -1,9 +1,11 @@
 services:
   - type: web
     name: saas-platform
-    env: docker
+    env: node
     region: ohio # or your preferred region
-    plan: starter # starts with $7/month for web services
+    plan: free # Free tier enabled!
+    buildCommand: npm install && npx prisma generate && npm run build
+    startCommand: npm start
     healthCheckPath: /
     envVars:
       - key: DATABASE_URL
